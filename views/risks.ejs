@@ -1,0 +1,46 @@
+<%- include('partials/header', { title: 'Risk Register' }) %>
+<h1>Risk Register <span class="muted small">(quick-view)</span></h1>
+
+<table class="table">
+  <thead><tr><th>Risk ID</th><th>Description</th><th>Residual level</th><th>Score</th><th>Treatment action</th><th>Owner</th><th>Status</th></tr></thead>
+  <tbody>
+  <% rows.forEach(r => { %>
+    <tr class="risk-<%= r.residual_level %>">
+      <td><%= r.risk_ref_id %></td>
+      <td>
+        <%= r.description %>
+        <% if (r.residual_level==='very_high') { %>
+          <div class="banner-inline banner-red">⚠️ Top Management sign-off required — SOP-13 Table 6 (see task 2.6)</div>
+        <% } else if (r.residual_level==='high') { %>
+          <div class="banner-inline banner-amber">ISSC and IS Officer approval required (see task 2.5)</div>
+        <% } %>
+      </td>
+      <td><span class="risk-badge risk-badge-<%= r.residual_level %>"><%= r.residual_level.replace('_',' ') %></span></td>
+      <td><%= r.residual_score || '—' %></td>
+      <td><%= r.treatment_action || '—' %></td>
+      <td><%= r.owner_name || '—' %></td>
+      <td><%= r.status %></td>
+    </tr>
+  <% }) %>
+  </tbody>
+</table>
+
+<% if (user.role==='admin') { %>
+<div class="card">
+  <h3>Add risk</h3>
+  <form method="POST" action="/risks" class="stack-form">
+    <label>Risk ID <input name="risk_ref_id" required placeholder="R-004"></label>
+    <label>Description <input name="description" required></label>
+    <label>Residual level
+      <select name="residual_level" required>
+        <option value="very_low">Very Low</option><option value="low">Low</option>
+        <option value="moderate">Moderate</option><option value="high">High</option><option value="very_high">Very High</option>
+      </select>
+    </label>
+    <label>Residual score <input type="number" name="residual_score" min="1" max="25"></label>
+    <label>Treatment action <input name="treatment_action"></label>
+    <button class="btn btn-primary" type="submit">Add risk</button>
+  </form>
+</div>
+<% } %>
+<%- include('partials/footer') %>

@@ -1,0 +1,14 @@
+<%- include('partials/header', { title: 'Login' }) %>
+<div class="login-card">
+  <h1>🛡️ ISMS Audit Ready</h1>
+  <p class="muted">MACL · ISO/IEC 27001:2022 pre-certification</p>
+  <% if (error) { %><div class="error"><%= error %></div><% } %>
+  <form method="POST" action="/login">
+    <label>Email <input type="email" name="email" required autofocus></label>
+    <label>Password <input type="password" name="password" required></label>
+    <button type="submit" class="btn btn-primary">Sign in</button>
+  </form>
+  <p class="muted small">Accounts are provisioned by the IS Officer. No self-registration.</p>
+  <p class="muted small">Demo: <code>admin@macl.local</code> · <code>ChangeMe#2026</code></p>
+</div>
+<%- include('partials/footer') %>

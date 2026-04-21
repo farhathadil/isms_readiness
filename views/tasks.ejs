@@ -1,0 +1,52 @@
+<%- include('partials/header', { title: 'Tasks' }) %>
+<h1>Tasks</h1>
+
+<form class="filter-bar" method="GET" action="/tasks">
+  <select name="domain"><option value="">All domains</option>
+    <% allDomains.forEach(d => { %><option value="<%= d.id %>" <%= String(filters.domain)===String(d.id)?'selected':'' %>><%= d.id %>. <%= d.name %></option><% }) %>
+  </select>
+  <select name="priority"><option value="">All priorities</option>
+    <% ['critical','high','medium'].forEach(p => { %><option value="<%= p %>" <%= filters.priority===p?'selected':'' %>><%= p %></option><% }) %>
+  </select>
+  <select name="status"><option value="">All statuses</option>
+    <% [['not_started','Not Started'],['in_progress','In Progress'],['complete','Complete'],['overdue','Overdue']].forEach(s => { %><option value="<%= s[0] %>" <%= filters.status===s[0]?'selected':'' %>><%= s[1] %></option><% }) %>
+  </select>
+  <select name="owner"><option value="">All owners</option>
+    <% owners.forEach(o => { %><option value="<%= o.id %>" <%= String(filters.owner)===String(o.id)?'selected':'' %>><%= o.name %></option><% }) %>
+  </select>
+  <input type="text" name="q" placeholder="Search…" value="<%= filters.q || '' %>">
+  <select name="sort">
+    <option value="" <%= !filters.sort?'selected':'' %>>Sort: domain</option>
+    <option value="due" <%= filters.sort==='due'?'selected':'' %>>Sort: due date</option>
+    <option value="priority" <%= filters.sort==='priority'?'selected':'' %>>Sort: priority</option>
+    <option value="updated" <%= filters.sort==='updated'?'selected':'' %>>Sort: last updated</option>
+  </select>
+  <button class="btn" type="submit">Apply</button>
+  <a href="/tasks" class="btn-small">Reset</a>
+</form>
+
+<% domains.forEach(d => { %>
+  <details open class="domain-block">
+    <summary><strong><%= d.sort %>. <%= d.name %></strong> <span class="muted">(<%= d.tasks.length %> tasks)</span></summary>
+    <table class="table tasks-table">
+      <thead><tr><th>ID</th><th>Title</th><th>Priority</th><th>Status</th><th>Owner</th><th>Due</th><th>Evidence</th></tr></thead>
+      <tbody>
+      <% d.tasks.forEach(t => {
+        const overdue = t.due_date && t.due_date < new Date().toISOString().slice(0,10) && t.status !== 'complete';
+      %>
+        <tr class="<%= overdue ? 'row-overdue' : '' %>">
+          <td><a href="/tasks/<%= t.id %>"><%= t.task_ref %></a></td>
+          <td><%= t.title %></td>
+          <td><span class="pri pri-<%= t.priority %>"><%= H.priorityBadge(t.priority) %></span></td>
+          <td><span class="status status-<%= t.status %>"><%= H.statusBadge(t.status) %></span></td>
+          <td><%= t.owner_name || '—' %></td>
+          <td><%= t.due_date || '—' %></td>
+          <td><%= t.evidence_count %></td>
+        </tr>
+      <% }) %>
+      </tbody>
+    </table>
+  </details>
+<% }) %>
+<% if (domains.length === 0) { %><p class="muted">No tasks match.</p><% } %>
+<%- include('partials/footer') %>

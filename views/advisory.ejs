@@ -1,0 +1,22 @@
+<%- include('partials/header', { title: 'SOP Conflict Advisory' }) %>
+<div class="card card-amber">
+  <h1>⚠️ SOP Conflict Advisory — SOP-11 vs SOP-13</h1>
+  <p>Two SOPs in the live policy library cover information security risk assessment with overlapping scope and slightly different numbering:</p>
+  <ul>
+    <li><strong>SOP-11</strong> — Information Security Risk Assessment Procedure</li>
+    <li><strong>SOP-13</strong> — Information Security Risk Management Procedure</li>
+  </ul>
+  <p>An ISO 27001 auditor finding <em>two live versions of the same process</em> will raise this as a <strong>nonconformity</strong>. You must confirm which SOP is the operative version and communicate this to the audit team before the certification audit.</p>
+  <p>Until this advisory is acknowledged, all <strong>Domain 2 (Risk Assessment &amp; Treatment)</strong> tasks are locked system-wide.</p>
+  <% if (advisory.acknowledged_by) { %>
+    <div class="info">Already acknowledged on <%= advisory.acknowledged_at %>.<br>Note: <%= advisory.note %></div>
+  <% } else { %>
+    <form method="POST" action="/advisory/sop">
+      <label>Operative SOP note (optional) <input type="text" name="note" placeholder="e.g. SOP-13 is operative; SOP-11 to be retired by 2026-05-15"></label>
+      <label class="checkbox-label"><input type="checkbox" name="acknowledge" required>
+        I confirm that I have reviewed the SOP-11 and SOP-13 conflict and will communicate the operative version to the audit team before the certification audit.</label>
+      <button class="btn btn-primary" type="submit">Acknowledge &amp; unlock Domain 2</button>
+    </form>
+  <% } %>
+</div>
+<%- include('partials/footer') %>

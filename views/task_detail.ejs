@@ -1,0 +1,127 @@
+<%- include('partials/header', { title: 'Task ' + t.task_ref }) %>
+
+<% if (t.domain_id === 2 && domain2Locked) { %>
+  <div class="banner banner-amber"><strong>⚠️ Domain 2 locked:</strong> SOP-11/SOP-13 advisory not yet acknowledged by IS Officer. All edit actions disabled.</div>
+<% } %>
+
+<div class="task-header">
+  <div>
+    <h1><%= t.task_ref %> · <%= t.title %></h1>
+    <p class="muted">Domain: <strong><%= t.domain_name %></strong> · SOP ref: <strong><%= t.sop_reference %></strong></p>
+  </div>
+  <div class="task-meta">
+    <div><span class="pri pri-<%= t.priority %>"><%= H.priorityBadge(t.priority) %></span></div>
+    <div><span class="status status-<%= t.status %>"><%= H.statusBadge(t.status) %></span></div>
+    <div class="muted small">Due: <%= t.due_date || '—' %></div>
+    <div class="muted small">Owner: <%= t.owner_name || 'Unassigned' %></div>
+  </div>
+</div>
+
+<% if (t.description) { %><div class="card"><p><%= t.description %></p></div><% } %>
+
+<div class="two-col">
+  <div>
+    <div class="card">
+      <h3>Evidence <span class="muted small">(at least one file or attestation required before Complete)</span></h3>
+      <% if (evidence.length === 0) { %><p class="muted">No evidence yet.</p><% } %>
+      <% evidence.forEach(e => { %>
+        <div class="evidence-item">
+          <% if (e.file_path) { %>
+            <a href="/evidence/<%= e.id %>/download"><strong>📎 <%= e.file_name %></strong></a>
+            <span class="muted small"> · <%= Math.round(e.file_size/1024) %> KB · sha256:<%= e.file_hash_sha256.slice(0,16) %>…</span>
+          <% } else { %>
+            <strong>📝 Attestation</strong>
+            <blockquote><%= e.attestation_text %></blockquote>
+          <% } %>
+          <div class="muted small">Classification: <%= e.classification %> · Uploaded by <%= e.uploader_name %> (<%= e.uploader_role %>) on <%= e.uploaded_at %></div>
+          <% if (e.description) { %><div class="small"><%= e.description %></div><% } %>
+        </div>
+      <% }) %>
+
+      <% if ((user.role==='admin' || (user.role==='owner' && t.owner_id===user.id)) && !(t.domain_id===2 && domain2Locked)) { %>
+        <hr>
+        <form method="POST" action="/tasks/<%= t.id %>/evidence" enctype="multipart/form-data" class="evidence-form">
+          <h4>Add evidence</h4>
+          <label>File (PDF, DOCX, XLSX, PNG, JPG, MSG · max 25MB) <input type="file" name="file"></label>
+          <label>Or attestation statement (if no file applicable) <textarea name="attestation" rows="3" placeholder="I attest that…"></textarea></label>
+          <label>Classification
+            <select name="classification" required>
+              <option value="public">Public</option>
+              <option value="internal" selected>Internal</option>
+              <option value="confidential">Confidential</option>
+              <option value="strictly_confidential">Strictly Confidential</option>
+            </select>
+          </label>
+          <label>Description (optional) <input type="text" name="description"></label>
+          <button class="btn btn-primary" type="submit">Upload</button>
+        </form>
+      <% } %>
+    </div>
+
+    <div class="card">
+      <h3>Activity log</h3>
+      <% if (activity.length === 0) { %><p class="muted">No activity yet.</p><% } %>
+      <ul class="activity">
+        <% activity.forEach(a => { %>
+          <li><span class="muted small"><%= a.created_at %></span> · <strong><%= a.user_name || 'system' %></strong> · <%= a.action %><% if (a.detail) { %> · <span class="small"><%= a.detail %></span><% } %></li>
+        <% }) %>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Comments</h3>
+      <% comments.forEach(c => { %>
+        <div class="comment"><strong><%= c.user_name %></strong> <span class="muted small"><%= c.created_at %></span><p><%= c.body %></p></div>
+      <% }) %>
+      <% if (['admin','owner','auditor'].includes(user.role)) { %>
+        <form method="POST" action="/tasks/<%= t.id %>/comment">
+          <textarea name="body" rows="2" required placeholder="Add a comment…"></textarea>
+          <button class="btn" type="submit">Post comment</button>
+        </form>
+      <% } %>
+    </div>
+  </div>
+
+  <div>
+    <% if (user.role==='admin' || (user.role==='owner' && t.owner_id===user.id)) { %>
+    <div class="card">
+      <h3>Status</h3>
+      <% if (t.domain_id===2 && domain2Locked) { %>
+        <p class="muted small">Locked (SOP advisory pending).</p>
+      <% } else { %>
+        <form method="POST" action="/tasks/<%= t.id %>/status">
+          <select name="status">
+            <option value="not_started" <%= t.status==='not_started'?'selected':'' %>>Not Started</option>
+            <option value="in_progress" <%= t.status==='in_progress'?'selected':'' %>>In Progress</option>
+            <option value="complete" <%= t.status==='complete'?'selected':'' %>>Complete</option>
+          </select>
+          <button class="btn" type="submit">Update status</button>
+        </form>
+        <p class="muted small">Cannot mark Complete without at least one evidence file or attestation.</p>
+      <% } %>
+    </div>
+    <% } %>
+
+    <% if (user.role==='admin') { %>
+    <div class="card">
+      <h3>Assignment (admin)</h3>
+      <form method="POST" action="/tasks/<%= t.id %>/assign">
+        <label>Owner
+          <select name="owner_id">
+            <option value="">— Unassigned —</option>
+            <% owners.forEach(o => { %><option value="<%= o.id %>" <%= t.owner_id===o.id?'selected':'' %>><%= o.name %></option><% }) %>
+          </select>
+        </label>
+        <label>Due date <input type="date" name="due_date" value="<%= t.due_date || '' %>"></label>
+        <label>Priority
+          <select name="priority">
+            <% ['critical','high','medium'].forEach(p => { %><option value="<%= p %>" <%= t.priority===p?'selected':'' %>><%= p %></option><% }) %>
+          </select>
+        </label>
+        <button class="btn" type="submit">Save</button>
+      </form>
+    </div>
+    <% } %>
+  </div>
+</div>
+<%- include('partials/footer') %>

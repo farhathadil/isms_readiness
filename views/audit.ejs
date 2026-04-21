@@ -1,0 +1,31 @@
+<%- include('partials/header', { title: 'Audit Log' }) %>
+<h1>Audit log</h1>
+<p class="muted small">Read-only. No entry can be edited or deleted (SOP-04 §5.4.1).</p>
+
+<form class="filter-bar" method="GET" action="/audit">
+  <label>From <input type="date" name="from" value="<%= filters.from || '' %>"></label>
+  <label>To <input type="date" name="to" value="<%= filters.to || '' %>"></label>
+  <label>User <input name="user" placeholder="email…" value="<%= filters.user || '' %>"></label>
+  <label>Action <input name="action" placeholder="e.g. login" value="<%= filters.action || '' %>"></label>
+  <button class="btn" type="submit">Filter</button>
+  <a class="btn" href="/audit.csv<%= (filters.from||filters.to) ? '?from='+(filters.from||'')+'&to='+(filters.to||'') : '' %>">Export CSV</a>
+</form>
+
+<p class="muted small"><%= total %> entries · page <%= page %> / <%= Math.max(1, Math.ceil(total/pageSize)) %></p>
+<table class="table table-compact">
+  <thead><tr><th>Timestamp (UTC)</th><th>User</th><th>Role</th><th>Action</th><th>Entity</th><th>ID</th><th>Detail</th><th>IP</th></tr></thead>
+  <tbody>
+  <% rows.forEach(r => { %>
+    <tr>
+      <td><%= r.timestamp %></td><td><%= r.user_email || '—' %></td><td><%= r.user_role || '—' %></td>
+      <td><%= r.action_type %></td><td><%= r.entity_type || '' %></td><td><%= r.entity_id || '' %></td>
+      <td><%= r.detail || '' %></td><td><%= r.ip_address || '' %></td>
+    </tr>
+  <% }) %>
+  </tbody>
+</table>
+<div class="pager">
+  <% if (page > 1) { %><a class="btn-small" href="?page=<%= page-1 %>">« Prev</a><% } %>
+  <% if (page * pageSize < total) { %><a class="btn-small" href="?page=<%= page+1 %>">Next »</a><% } %>
+</div>
+<%- include('partials/footer') %>

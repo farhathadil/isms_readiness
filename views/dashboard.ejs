@@ -1,0 +1,90 @@
+<%- include('partials/header', { title: 'Dashboard' }) %>
+
+<% if (showAdvisoryModal) { %>
+<div class="modal-overlay">
+  <div class="modal">
+    <h2>⚠️ SOP Conflict Advisory</h2>
+    <p>Welcome. Before you proceed, please review and acknowledge the SOP-11 vs SOP-13 risk assessment conflict. Domain 2 tasks are locked until you do so.</p>
+    <a href="/advisory/sop" class="btn btn-primary">Review advisory</a>
+  </div>
+</div>
+<% } %>
+
+<h1>Readiness Dashboard</h1>
+<p class="muted">Live view across all 54 tasks and 10 domains. Weighted: Critical × 3, High × 2, Medium × 1.</p>
+
+<div class="dash-grid">
+  <div class="card ring-card">
+    <div class="ring" style="--p: <%= r.percent %>"><span><%= r.percent %>%</span></div>
+    <p class="center"><strong><%= r.completedTasks %> / <%= r.totalTasks %></strong> tasks complete<br>
+      <span class="muted small">Critical <%= r.critical.done %>/<%= r.critical.total %> · High <%= r.high.done %>/<%= r.high.total %> · Medium <%= r.medium.done %>/<%= r.medium.total %></span>
+    </p>
+  </div>
+
+  <div class="card">
+    <h3>Critical open</h3>
+    <div class="big-num <%= openCritical > 0 ? 'danger' : 'ok' %>"><%= openCritical %></div>
+    <p class="muted small">Must be complete before audit day.</p>
+  </div>
+
+  <div class="card">
+    <h3>Overdue</h3>
+    <div class="big-num <%= over.length > 0 ? 'danger' : 'ok' %>"><%= over.length %></div>
+    <p><a href="/tasks?status=overdue">View overdue tasks →</a></p>
+  </div>
+
+  <% if (user.role === 'admin' || user.role === 'auditor') { %>
+  <div class="card">
+    <h3>Evidence Pack</h3>
+    <p class="muted small">Print-ready report for the certification auditor.</p>
+    <a href="/evidence-pack" class="btn btn-primary">Generate Evidence Pack</a>
+  </div>
+  <% } %>
+</div>
+
+<h2>Domain progress</h2>
+<div class="domain-bars">
+  <% dp.forEach(d => { %>
+    <div class="domain-row">
+      <div class="domain-name"><a href="/tasks?domain=<%= d.id %>"><%= d.sort_order %>. <%= d.name %></a></div>
+      <div class="progress"><div class="progress-fill" style="width: <%= d.percent %>%"></div></div>
+      <div class="domain-count"><%= d.done %>/<%= d.total %> · <%= d.percent %>%</div>
+    </div>
+  <% }) %>
+</div>
+
+<div class="two-col">
+  <div class="card">
+    <h3>Upcoming due (next 7 days)</h3>
+    <% if (up.length === 0) { %><p class="muted">None.</p><% } else { %>
+      <table class="table">
+        <thead><tr><th>ID</th><th>Task</th><th>Owner</th><th>Due</th></tr></thead>
+        <tbody>
+        <% up.forEach(t => { %>
+          <tr><td><a href="/tasks/<%= t.id %>"><%= t.task_ref %></a></td>
+            <td><%= t.title %></td>
+            <td><%= t.owner_name || '—' %></td>
+            <td><%= t.due_date %></td></tr>
+        <% }) %>
+        </tbody>
+      </table>
+    <% } %>
+  </div>
+  <div class="card">
+    <h3>Overdue</h3>
+    <% if (over.length === 0) { %><p class="muted">None.</p><% } else { %>
+      <table class="table">
+        <thead><tr><th>ID</th><th>Task</th><th>Owner</th><th>Due</th></tr></thead>
+        <tbody>
+        <% over.forEach(t => { %>
+          <tr class="row-overdue"><td><a href="/tasks/<%= t.id %>"><%= t.task_ref %></a></td>
+            <td><%= t.title %></td>
+            <td><%= t.owner_name || '—' %></td>
+            <td><%= t.due_date %></td></tr>
+        <% }) %>
+        </tbody>
+      </table>
+    <% } %>
+  </div>
+</div>
+<%- include('partials/footer') %>

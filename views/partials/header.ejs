@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><%= typeof title !== 'undefined' ? title + ' · ' : '' %>ISMS Audit Ready</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<% if (user) { %>
+<header class="topbar">
+  <div class="brand"><a href="/dashboard">🛡️ ISMS Audit Ready</a></div>
+  <nav>
+    <a href="/dashboard" class="<%= path==='/dashboard' ? 'active':'' %>">Dashboard</a>
+    <a href="/tasks" class="<%= path.startsWith('/tasks') ? 'active':'' %>">Tasks</a>
+    <a href="/risks" class="<%= path==='/risks' ? 'active':'' %>">Risks</a>
+    <% if (user.role==='admin' || user.role==='auditor') { %>
+      <a href="/evidence-pack">Evidence Pack</a>
+      <a href="/audit" class="<%= path==='/audit' ? 'active':'' %>">Audit Log</a>
+    <% } %>
+    <% if (user.role==='admin') { %>
+      <a href="/users" class="<%= path==='/users' ? 'active':'' %>">Users</a>
+    <% } %>
+  </nav>
+  <div class="user-menu">
+    <span class="role-badge role-<%= user.role %>"><%= user.role %></span>
+    <span class="user-name"><%= user.name %></span>
+    <a href="/account/settings">Settings</a>
+    <form action="/logout" method="POST" style="display:inline"><button class="link">Logout</button></form>
+  </div>
+</header>
+<% if (advisory && !advisory.acknowledged_by) { %>
+  <div class="banner banner-amber">
+    <strong>⚠️ SOP Conflict Advisory —</strong>
+    SOP-11 and SOP-13 both cover risk assessment.
+    <% if (user.role==='admin') { %>
+      Domain 2 tasks are locked until you acknowledge.
+      <a href="/advisory/sop" class="btn-small">Review &amp; Acknowledge</a>
+    <% } else { %>
+      Domain 2 tasks are locked pending IS Officer acknowledgement.
+    <% } %>
+  </div>
+<% } %>
+<% } %>
+<main class="container">
